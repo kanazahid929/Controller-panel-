@@ -1,0 +1,15 @@
+{
+  "name": "siyam-virus-panel",
+  "version": "3.0.0",
+  "private": true,
+  "description": "SIYAM VIRUS Profile, License Server, GitHub Auto-Fork & Email OTP Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.15"
+  }
+}
