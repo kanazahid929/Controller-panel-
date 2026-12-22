@@ -1,0 +1,13 @@
+{
+  "name": "{{BOT_NAME}}",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Authorized thin client for {{BOT_NAME}} ({{PLATFORM}}) — managed by {{OWNER_NAME}}, powered by Siyam Virus.",
+  "main": "bot_client.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node bot_client.js"
+  }
+}
