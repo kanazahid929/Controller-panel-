@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SIYAM VIRUS — Control Panel</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="brand" style="margin-bottom: 18px;">
+        <span class="brand-mark">SV</span>
+        <span>SIYAM VIRUS</span>
+      </div>
+      <h2 style="font-size: 1.15rem; margin-bottom: 4px;">Admin Access</h2>
+      <p class="muted" style="font-size: 0.84rem; margin-bottom: 18px;">Enter your private password to manage licenses, fork repos, and backups.</p>
+      <div class="field">
+        <label for="adminPass">Password</label>
+        <input id="adminPass" class="input" type="password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+      <div id="loginErr" class="err"></div>
+    </form>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="appView" class="hidden">
+    <header class="nav">
+      <div class="container nav-inner">
+        <div class="brand">
+          <span class="brand-mark">SV</span>
+          <span>SIYAM VIRUS</span>
+          <span class="badge badge-warn" style="margin-left: 4px;">ADMIN</span>
+          <span id="ghBadge" class="badge" style="margin-left: 4px;">GitHub: OFF</span>
+        </div>
+        <div class="actions">
+          <a href="/api/admin/backup" class="btn btn-sm">Export Backup</a>
+          <label class="btn btn-sm" style="cursor: pointer;">
+            Import Backup
+            <input id="restoreFile" type="file" accept=".json,application/json" hidden />
+          </label>
+          <a href="/" class="btn btn-sm" target="_blank">Home</a>
+          <button id="refreshBtn" class="btn btn-sm" type="button">Refresh</button>
+          <button id="logoutBtn" class="btn btn-sm btn-danger" type="button">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <div class="stats-row">
+        <div class="kpi"><div class="k">Customers</div><div class="v" id="kTotal">0</div></div>
+        <div class="kpi"><div class="k">Active</div><div class="v" id="kActive" style="color: #67d39c;">0</div></div>
+        <div class="kpi"><div class="k">Stopped</div><div class="v" id="kStopped" style="color: #f08484;">0</div></div>
+        <div class="kpi"><div class="k">Online Now</div><div class="v" id="kOnline">0</div></div>
+        <div class="kpi"><div class="k">ZIP Downloads</div><div class="v" id="kDownloads">0</div></div>
+        <div class="kpi"><div class="k">Total Hours</div><div class="v" id="kHours">0</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="customers">Customers &amp; Bots</button>
+        <button class="tab" data-tab="downloads">Download Logs</button>
+        <button class="tab" data-tab="events">Activity</button>
+      </div>
+
+      <!-- Customers Tab -->
+      <section id="tab-customers">
+        <form id="createForm" class="card" style="margin-bottom: 18px;">
+          <h3 style="margin-bottom: 12px;">Create Branded Bot Package / GitHub Fork</h3>
+          <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
+            <div class="field" style="margin-bottom: 0;">
+              <label for="cName">Customer Name</label>
+              <input id="cName" class="input" placeholder="e.g. Rahim" required />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="bName">Bot Name</label>
+              <input id="bName" class="input" placeholder="e.g. Rahim Bot" required />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="bPlat">Platform</label>
+              <select id="bPlat" class="select">
+                <option value="telegram">Telegram</option>
+                <option value="messenger">Messenger</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="bPrefix">Prefix</label>
+              <input id="bPrefix" class="input" placeholder="/ or !" value="/" />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="bAdminId">Admin ID (optional)</label>
+              <input id="bAdminId" class="input" placeholder="TG/FB numeric ID" />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="bInfoPic">Info Pic URL (optional)</label>
+              <input id="bInfoPic" class="input" placeholder="https://.../pic.jpg" />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="bFbUrl">Owner Facebook Link</label>
+              <input id="bFbUrl" class="input" placeholder="https://facebook.com/..." />
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="bNotes">Notes (optional)</label>
+              <input id="bNotes" class="input" placeholder="Plan / expiry note" />
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #cbd5e1; cursor: pointer;">
+              <input id="bMakeGithub" type="checkbox" />
+              Also auto-create GitHub Repo &amp; Fork Link (requires <code>GITHUB_TOKEN</code> in <code>.env</code>)
+            </label>
+            <button type="submit" class="btn btn-primary" style="height: 38px;">Generate Key, ZIP &amp; Fork</button>
+          </div>
+          <div id="createErr" class="err"></div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer / Bot</th>
+                <th>Status</th>
+                <th>One-Time Key</th>
+                <th>Links &amp; Downloads</th>
+                <th>Runtime</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customersBody">
+              <tr><td colspan="6" class="muted">No customers yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Downloads Tab -->
+      <section id="tab-downloads" class="hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Customer</th>
+                <th>Bot</th>
+                <th>#</th>
+                <th>IP</th>
+                <th>Device</th>
+              </tr>
+            </thead>
+            <tbody id="downloadsBody">
+              <tr><td colspan="6" class="muted">No downloads recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Events Tab -->
+      <section id="tab-events" class="hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="eventsBody">
+              <tr><td colspan="3" class="muted">No activity yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const toastEl = document.getElementById("toast");
+    const ghBadge = document.getElementById("ghBadge");
+    let githubEnabled = false;
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.add("hidden"), 2600);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "—";
+      try { return new Date(iso).toLocaleString(); } catch (_) { return iso; }
+    }
+
+    function fmtHours(sec) {
+      const h = (Number(sec) || 0) / 3600;
+      return h >= 1 ? `${h.toFixed(2)}h` : `${Math.round((Number(sec) || 0) / 60)}m`;
+    }
+
+    async function copyText(val, label) {
+      try {
+        await navigator.clipboard.writeText(val);
+        toast(`Copied ${label}`);
+      } catch (_) {
+        prompt(`Copy ${label}:`, val);
+      }
+    }
+
+    document.getElementById("bPlat").addEventListener("change", (e) => {
+      const p = document.getElementById("bPrefix");
+      if (e.target.value === "messenger" && p.value === "/") p.value = "!";
+      if (e.target.value === "telegram" && p.value === "!") p.value = "/";
+    });
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+        ...opts
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function loadOverview() {
+      const data = await api("/api/admin/overview");
+      githubEnabled = Boolean(data.githubEnabled);
+      ghBadge.textContent = githubEnabled ? "GitHub: ON" : "GitHub: OFF";
+      ghBadge.className = "badge " + (githubEnabled ? "badge-ok" : "");
+      if (githubEnabled) document.getElementById("bMakeGithub").checked = true;
+
+      document.getElementById("kTotal").textContent = data.stats.totalCustomers;
+      document.getElementById("kActive").textContent = data.stats.activeCustomers;
+      document.getElementById("kStopped").textContent = data.stats.stoppedCustomers;
+      document.getElementById("kOnline").textContent = data.stats.onlineNow;
+      document.getElementById("kDownloads").textContent = data.stats.totalDownloads;
+      document.getElementById("kHours").textContent = data.stats.totalHours;
+
+      const cb = document.getElementById("customersBody");
+      if (!data.customers.length) {
+        cb.innerHTML = '<tr><td colspan="6" class="muted">No customers yet.</td></tr>';
+      } else {
+        cb.innerHTML = data.customers.map((c) => {
+          const statusBadge = c.status === "active"
+            ? (c.online ? '<span class="badge badge-ok">ONLINE</span>' : '<span class="badge badge-ok">ACTIVE</span>')
+            : '<span class="badge badge-stop">STOPPED</span>';
+          const keyState = c.keyUsed
+            ? '<span class="badge badge-warn">USED / EXPIRED</span>'
+            : '<span class="badge badge-ok">UNUSED</span>';
+          const forkAction = c.githubForkUrl
+            ? `<button class="btn btn-sm" onclick="copyText('${esc(c.githubForkUrl)}','Fork Link')">Copy Fork</button>
+               <a class="btn btn-sm" href="${esc(c.githubForkUrl)}" target="_blank">Open Fork</a>`
+            : (githubEnabled
+                ? `<button class="btn btn-sm" onclick="createGithub('${esc(c.id)}')">Create Fork</button>`
+                : '<span class="muted" style="font-size:0.75rem;">Set GITHUB_TOKEN</span>');
+          return `
+            <tr>
+              <td>
+                <strong>${esc(c.botName)}</strong>
+                <div class="muted" style="font-size:0.78rem;">${esc(c.customerName)} · ${esc(c.platform)} · Prefix <code>${esc(c.prefix)}</code></div>
+                ${c.adminId ? `<div class="muted" style="font-size:0.72rem;">Admin ID: ${esc(c.adminId)}</div>` : ""}
+                ${c.notes ? `<div class="muted" style="font-size:0.72rem;">${esc(c.notes)}</div>` : ""}
+              </td>
+              <td>${statusBadge}<div class="muted" style="font-size:0.72rem;margin-top:4px;">${esc(c.activatedIp || "")}</div></td>
+              <td>
+                <code style="font-size:0.78rem;">${esc(c.licenseKey)}</code>
+                <div style="margin-top:4px;display:flex;gap:6px;align-items:center;">
+                  ${keyState}
+                  <button class="btn btn-sm" onclick="copyText('${esc(c.licenseKey)}','Key')">Copy</button>
+                </div>
+              </td>
+              <td>
+                <div class="actions" style="margin-bottom:4px;">
+                  ${forkAction}
+                </div>
+                <div class="actions">
+                  <button class="btn btn-sm" onclick="copyText('${esc(c.downloadUrl)}','ZIP Link')">ZIP (${c.downloadCount})</button>
+                </div>
+              </td>
+              <td>
+                <strong>${fmtHours(c.uptimeSeconds)}</strong>
+                <div class="muted" style="font-size:0.72rem;">${c.lastSeen ? fmtTime(c.lastSeen) : "Never"}</div>
+              </td>
+              <td>
+                <div class="actions">
+                  ${c.status === "active"
+                    ? `<button class="btn btn-sm btn-danger" onclick="setStatus('${esc(c.id)}','stopped')">Stop</button>`
+                    : `<button class="btn btn-sm" onclick="setStatus('${esc(c.id)}','active')">Allow</button>`}
+                  <button class="btn btn-sm" onclick="regenKey('${esc(c.id)}')">New Key</button>
+                  <button class="btn btn-sm btn-danger" onclick="delCust('${esc(c.id)}','${esc(c.botName)}')">Del</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const db = document.getElementById("downloadsBody");
+      db.innerHTML = data.downloads.length
+        ? data.downloads.map((d) => `
+            <tr>
+              <td>${fmtTime(d.ts)}</td>
+              <td>${esc(d.customerName)}</td>
+              <td>${esc(d.botName)}</td>
+              <td>#${d.countAfter}</td>
+              <td><code>${esc(d.ip)}</code></td>
+              <td class="muted" style="font-size:0.74rem;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(d.userAgent)}</td>
+            </tr>`).join("")
+        : '<tr><td colspan="6" class="muted">No downloads recorded yet.</td></tr>';
+
+      const eb = document.getElementById("eventsBody");
+      eb.innerHTML = data.events.length
+        ? data.events.map((e) => `
+            <tr>
+              <td style="white-space:nowrap;">${fmtTime(e.ts)}</td>
+              <td><span class="badge">${esc(e.type)}</span></td>
+              <td>${esc(e.message)}</td>
+            </tr>`).join("")
+        : '<tr><td colspan="3" class="muted">No activity yet.</td></tr>';
+    }
+
+    async function setStatus(id, status) {
+      await api(`/api/admin/customers/${id}/status`, { method: "POST", body: JSON.stringify({ status }) });
+      toast(status === "stopped" ? "Customer stopped." : "Customer allowed.");
+      loadOverview();
+    }
+
+    async function regenKey(id) {
+      if (!confirm("Generate a new One-Time Key? The old key and session will stop working.")) return;
+      await api(`/api/admin/customers/${id}/regenerate-key`, { method: "POST" });
+      toast("New One-Time Key generated.");
+      loadOverview();
+    }
+
+    async function createGithub(id) {
+      toast("Creating GitHub Repo & Fork Link...");
+      try {
+        await api(`/api/admin/customers/${id}/github-repo`, { method: "POST" });
+        toast("GitHub Fork Repo created!");
+        loadOverview();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function delCust(id, name) {
+      if (!confirm(`Delete ${name}?`)) return;
+      await api(`/api/admin/customers/${id}`, { method: "DELETE" });
+      toast("Deleted.");
+      loadOverview();
+    }
+
+    document.getElementById("restoreFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!confirm(`Restore ${parsed.customers?.length || 0} customers from backup? Current data will be replaced.`)) return;
+        await api("/api/admin/restore", { method: "POST", body: JSON.stringify(parsed) });
+        toast("Backup restored!");
+        loadOverview();
+      } catch (err) {
+        alert("Restore failed: " + err.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("loginErr");
+      errEl.textContent = "";
+      try {
+        await api("/api/admin/login", {
+          method: "POST",
+          body: JSON.stringify({ password: document.getElementById("adminPass").value })
+        });
+        document.getElementById("adminPass").value = "";
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        loadOverview();
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("createForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("createErr");
+      errEl.textContent = "";
+      try {
+        const res = await api("/api/admin/customers", {
+          method: "POST",
+          body: JSON.stringify({
+            customerName: document.getElementById("cName").value,
+            botName: document.getElementById("bName").value,
+            platform: document.getElementById("bPlat").value,
+            prefix: document.getElementById("bPrefix").value,
+            adminId: document.getElementById("bAdminId").value,
+            infoPicUrl: document.getElementById("bInfoPic").value,
+            ownerFbUrl: document.getElementById("bFbUrl").value,
+            notes: document.getElementById("bNotes").value,
+            createGithubRepo: document.getElementById("bMakeGithub").checked
+          })
+        });
+        e.target.reset();
+        document.getElementById("bPrefix").value = "/";
+        if (res.githubError) {
+          toast("Package created (GitHub skipped: " + res.githubError + ")");
+        } else {
+          toast(res.customer.githubForkUrl ? "Key, ZIP & GitHub Fork created!" : "Key & ZIP created!");
+        }
+        loadOverview();
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      loadOverview().then(() => toast("Refreshed")).catch(() => {});
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await api("/api/admin/logout", { method: "POST" }).catch(() => {});
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["customers", "downloads", "events"].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    (async () => {
+      try {
+        await api("/api/admin/me");
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        loadOverview();
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
